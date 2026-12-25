@@ -1,2 +1,10 @@
 docs/server.md
 
+.env*
+!.env.example
+
+out/
+
+node_modules/
+
+__pycache__/
