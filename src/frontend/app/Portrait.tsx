@@ -2,7 +2,7 @@
 import { useEffect, useRef } from 'react';
 import { startPortrait } from './portrait-engine';
 
-export function Portrait() {
+export function Portrait({ name, src }: { name: string; src: string }) {
   const ref = useRef<HTMLDivElement>(null);
   useEffect(() => {
     if (!ref.current) return;
@@ -13,8 +13,8 @@ export function Portrait() {
       <div className="hero-portrait-inner">
         <img
           id="faceFallback"
-          src="/portrait/closed.webp"
-          alt="许嘉禾的互动头像，点击脸部切换表情，点击头发换色，拖动可拉伸"
+          src={src}
+          alt={`${name}的互动头像，点击脸部切换表情，点击头发换色，拖动可拉伸`}
           draggable={false}
           width={1024}
           height={1024}

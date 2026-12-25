@@ -1,11 +1,10 @@
 'use client';
 
 import { useRef } from 'react';
-import { projects } from './projects';
+import type { Project } from './home';
 
-export function ProjectButton({ index }: { index: number }) {
+export function ProjectButton({ project }: { project: Project }) {
   const ref = useRef<HTMLDialogElement>(null);
-  const project = projects[index];
   return (
     <>
       <button
@@ -18,16 +17,16 @@ export function ProjectButton({ index }: { index: number }) {
       </button>
       <dialog
         ref={ref}
-        aria-labelledby={`title-${index}`}
+        aria-labelledby={`title-${project.slug}`}
         onClick={(e) => {
           if (e.target === ref.current) ref.current.close();
         }}
       >
         <article>
           <small>{project.category}</small>
-          <h3 id={`title-${index}`}>{project.name}</h3>
-          {project.details.map((text) => (
-            <p key={text}>{text}</p>
+          <h3 id={`title-${project.slug}`}>{project.name}</h3>
+          {project.details.map((text, i) => (
+            <p key={i}>{text}</p>
           ))}
           <form method="dialog">
             <button className="outline">关闭</button>

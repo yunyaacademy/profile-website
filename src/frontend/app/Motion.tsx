@@ -42,8 +42,7 @@ export function Motion() {
       gallery
         .querySelectorAll<HTMLImageElement>('img[data-motion]')
         .forEach((img) => {
-          img.dataset.still ??= img.getAttribute('src')!;
-          if (motion.matches) img.src = img.dataset.still;
+          if (motion.matches) img.src = img.dataset.still!;
           else previews.observe(img);
         });
     };
@@ -54,7 +53,7 @@ export function Motion() {
       const h = innerHeight;
       const bounds = gallery.getBoundingClientRect();
       const reading = story.getBoundingClientRect();
-      const step = tracks[0].children[0].clientWidth + 12;
+      const step = (tracks[0]?.children[0]?.clientWidth ?? 0) + 12;
       const progress = clamp(
         (0.8 * h - reading.top) / (0.36 * h + reading.height * 0.5),
       );

@@ -4,6 +4,7 @@ docs/server.md
 !.env.example
 
 out/
+out-test/
 
 node_modules/
 
