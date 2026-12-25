@@ -28,4 +28,4 @@ npm test
 
 ## 部署
 
-推送到 main 且改动前端或部署工作流时，[GitHub Actions](../../.github/workflows/deploy.yml) 会构建静态页面，用受限 rsync 密钥同步到服务器的前端目录。服务端将该密钥限制在 `/home/profile-website/src/frontend/out`。工作流使用 PROFILE_HOST、PROFILE_PORT、PROFILE_DEPLOY_KEY 和 PROFILE_KNOWN_HOSTS 四个仓库密钥。域名解析、HTTPS 证书和后端服务不由此工作流管理。
+每次推送到 `main`，[GitHub Actions](../../.github/workflows/deploy.yml) 都会构建前端并发布前后端。服务器切换版本后，工作流会检查[线上提交号](https://profile.guoxiaoqu.xyz/version.txt)、首页和 API。部署目录、密钥、证书续期和回退步骤见[技术架构](../../docs/ARCHITECTURE.md#部署)。

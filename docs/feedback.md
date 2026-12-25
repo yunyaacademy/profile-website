@@ -1,3 +1,10 @@
+## PRD-6 服务器部署与自动发布
+
+- [首页](https://profile.guoxiaoqu.xyz) 和 [API](https://profile.guoxiaoqu.xyz/api/home) 已上线。生产库迁移前已备份。Nginx 代理到独立的 `127.0.0.1:8001`，保留已有站点的 8000 端口。后端已启用 systemd 自启动。
+- HTTP 跳转、HTTPS、Certbot 模拟续期与重载钩子通过。公网 Chrome 验证了 1440px 和 390px 页面、接口加载、项目配图与弹窗。项目详情和未知项目分别返回 200 和 404。
+- 手动上线后通过 `gh` 配置仓库 Secrets，推送 `main` 触发[部署工作流](https://github.com/yunyaacademy/profile-website/actions/runs/51795515785)。构建、SSH 发布、后端重启和公网检查全部通过，线上提交号与该次推送一致。后续检查和回退见[技术架构](ARCHITECTURE.md#部署)。
+- 首页仍展示示例邮箱与画廊。替换时请同步更新生产数据和前端静态备用内容。
+
 ## PRD-5 首页本地联调与测试
 
 - 首屏保留静态导出，浏览器请求一次 `GET /api/home` 后更新个人资料、画廊、介绍、技能、项目与联系区。项目按 slug 关联弹窗，复用首页详情。超时、接口错误或响应格式无效时显示静态版本和重试按钮。[运行说明](../src/frontend/README.md) · [接口测试](../src/frontend/tests/api.spec.ts)

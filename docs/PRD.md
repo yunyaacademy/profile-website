@@ -5,8 +5,15 @@
 | ✅ Done | 1 | 初始化项目骨架 | 初始化项目骨架 & 环境变量 | |
 | ✅ Done | 2 | 生成 UI 设计稿-首页 | 依据首页设计参考 1 制作桌面版和移动版 Figma 设计稿 | [v2 双端设计稿](UI.md#首页设计稿)已核验，保留初稿。采用模板素材和三张精选项目卡，网页动效与示例素材替换见交接记录。 |
 | 🔥 InProgress | 3 | 首页前端 | 按 Figma v2 实现响应式首页和参考动效，重点实现头像交互 | |
-| ✅ Done | 4 | 首页数据库与后端 API | 根据首页 v2 建表、导入首页内容，提供 FastAPI 只读接口 | [本地迁移和接口](../src/backend/README.md)已验证。首页含弹窗文案，图片沿用前端路径。示例邮箱替换和服务器迁移待处理。 |
+| ✅ Done | 4 | 首页数据库与后端 API | 根据首页 v2 建表、导入首页内容，提供 FastAPI 只读接口 | [本地迁移和接口](../src/backend/README.md)已验证。首页含弹窗文案，图片沿用前端路径。示例邮箱待替换。 |
 | ✅ Done | 5 | 首页本地联调与测试 | 首页接入本地 FastAPI 和 PostgreSQL，验证数据渲染、项目弹窗及交互 | [联调说明](../src/frontend/README.md) · 后端 3 项、浏览器 7 项通过。弹窗复用首页数据。静态备用内容需手动同步，仅本地验证。 |
+| ✅ Done | 6 | 服务器部署与 GitHub Actions | 部署首页、API 和数据库，验证 HTTPS 后配置 main 自动发布 | [网站](https://profile.guoxiaoqu.xyz) · [自动发布验证](https://github.com/yunyaacademy/profile-website/actions/runs/51795515785) · 后端使用本机 8001 避开冲突，证书续期演练通过。示例邮箱和画廊仍待替换。 |
+
+### #PRD-6 验收
+
+- [x] 生产迁移完成，后端开机自启，Nginx 提供静态页面和同源 API。
+- [x] 公网验证 HTTPS、HTTP 跳转、证书续期、首页、图片和项目弹窗。
+- [x] 推送 main 触发 GitHub Actions，验证自动部署成功和线上版本。
 
 ### #PRD-5 验收
 
