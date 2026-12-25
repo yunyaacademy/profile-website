@@ -1,0 +1,21 @@
+[Unit]
+Description=Profile website FastAPI
+After=network.target postgresql.service
+Wants=postgresql.service
+
+[Service]
+User=profile-web
+Group=profile-web
+WorkingDirectory=/home/profile-website/src/backend
+EnvironmentFile=/etc/profile-website/backend.env
+Environment=PYTHONDONTWRITEBYTECODE=1
+ExecStart=/home/profile-website/src/backend/.venv/bin/fastapi run server.py --host 127.0.0.1 --port 8001
+Restart=on-failure
+RestartSec=3
+NoNewPrivileges=yes
+PrivateTmp=yes
+ProtectSystem=strict
+ProtectHome=read-only
+
+[Install]
+WantedBy=multi-user.target

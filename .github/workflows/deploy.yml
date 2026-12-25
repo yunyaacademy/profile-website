@@ -1,0 +1,71 @@
+name: Deploy profile website
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: profile-website-production
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    env:
+      NEXT_PUBLIC_API_BASE_URL: https://profile.guoxiaoqu.xyz
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: '24.21.0'
+          cache: npm
+          cache-dependency-path: src/frontend/package-lock.json
+
+      - name: Build static homepage
+        working-directory: src/frontend
+        run: |
+          npm ci
+          npm run typecheck
+          npm run build
+
+      - name: Package frontend and backend
+        run: ./deploy/package.sh > "$RUNNER_TEMP/profile.tar.gz"
+
+      - name: Deploy over SSH
+        env:
+          PROFILE_HOST: ${{ secrets.PROFILE_HOST }}
+          PROFILE_PORT: ${{ secrets.PROFILE_PORT }}
+          PROFILE_DEPLOY_KEY: ${{ secrets.PROFILE_DEPLOY_KEY }}
+          PROFILE_KNOWN_HOSTS: ${{ secrets.PROFILE_KNOWN_HOSTS }}
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          # 防止重跑旧工作流覆盖 main 的新版本。
+          test "$(gh api "repos/$GITHUB_REPOSITORY/commits/main" --jq .sha)" = "$GITHUB_SHA"
+          umask 077
+          keys=$(mktemp -d)
+          trap 'rm -rf "$keys"' EXIT
+          printf '%s\n' "$PROFILE_DEPLOY_KEY" > "$keys/key"
+          printf '%s\n' "$PROFILE_KNOWN_HOSTS" > "$keys/known_hosts"
+          ssh -i "$keys/key" -p "$PROFILE_PORT" -o IdentitiesOnly=yes -o BatchMode=yes \
+            -o ConnectTimeout=15 -o ServerAliveInterval=15 -o StrictHostKeyChecking=yes \
+            -o UserKnownHostsFile="$keys/known_hosts" "profile-web@$PROFILE_HOST" \
+            "deploy $GITHUB_SHA" < "$RUNNER_TEMP/profile.tar.gz"
+
+      - name: Verify public release
+        run: |
+          set -euo pipefail
+          site="$NEXT_PUBLIC_API_BASE_URL"
+          check() { curl --fail --silent --show-error --retry 3 --max-time 15 "$site$1"; }
+          test "$(check "/version.txt?sha=$GITHUB_SHA")" = "$GITHUB_SHA"
+          check / > /dev/null
+          slug=$(check /api/home | jq -er 'select(.profile.name and (.skills | length > 0)) | .projects[0].slug // empty')
+          check "/api/projects/$slug" | jq -e --arg slug "$slug" '.slug == $slug and (.details | length > 0)'
